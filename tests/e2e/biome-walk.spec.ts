@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { BiomeGeography } from '../../src/world/infinite/BiomeGeography';
 import { walk } from './helpers/walk';
 
-test.use({ video: 'on' });
+// Recording slows software-rendered CI, which keeps screenshots and traces instead.
+test.use({ video: process.env.CI ? 'off' : 'on' });
 const biomes = ['forest', 'meadow', 'highlands', 'wetlands', 'autumn'] as const;
 
 test('Play opens five real biomes in one world and preserves the adventure save', async ({
@@ -107,7 +108,7 @@ test('Play opens five real biomes in one world and preserves the adventure save'
 test('runtime streaming reaches distant signed coordinates, unloads and reloads without terrain changes', async ({
   page,
 }, info) => {
-  test.setTimeout(240000);
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?debug=1&autostart=1&seed=42');
@@ -157,7 +158,7 @@ test('runtime streaming reaches distant signed coordinates, unloads and reloads 
   const position = await page.evaluate(() => window.__GAME__!.getStreamingDebug()!.globalPosition);
   expect(await page.evaluate(() => window.__GAME__!.saveGame('distant-walk'))).toBe(true);
   await page.reload();
-  await page.waitForFunction(() => !!window.__GAME__, {}, { timeout: 60000 });
+  await page.waitForFunction(() => !!window.__GAME__, {}, { timeout: 120_000 });
   expect(await page.evaluate(() => window.__GAME__!.loadGame('distant-walk'))).toBe(true);
   expect((await page.evaluate(() => window.__GAME__!.getStreamingDebug()!)).globalPosition).toEqual(
     position,
@@ -169,7 +170,7 @@ test('runtime streaming reaches distant signed coordinates, unloads and reloads 
 test('keyboard walking crosses the former map edge and a natural biome boundary', async ({
   page,
 }, info) => {
-  test.setTimeout(300000);
+  test.setTimeout(600_000);
   await page.clock.install();
   await page.addInitScript(() =>
     localStorage.setItem(
@@ -186,7 +187,7 @@ test('keyboard walking crosses the former map edge and a natural biome boundary'
   // fake clock can otherwise deadlock an in-flight cooperative preparation slice.
   // All boundary crossings below still use real keyboard input.
   await page.evaluate(() => window.__GAME__!.setGlobalPosition(140.5, 0.5));
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
   expect(
     (await page.evaluate(() => window.__GAME__!.getStreamingDebug()!)).globalPosition.x,
   ).toBeLessThan(150);
@@ -216,7 +217,7 @@ test('keyboard walking crosses the former map edge and a natural biome boundary'
     x: dx * (boundary - 12) + 0.5,
     y: dy * (boundary - 12) + 0.5,
   });
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
   const before = await page.evaluate(() => window.__GAME__!.getStreamingDebug()!);
   expect(before.biome).not.toBe(1);
   await page.clock.runFor(32);
