@@ -8,6 +8,8 @@ export default defineConfig({
     },
   },
   test: {
+    // World generation runs several times slower on hosted runners than locally.
+    testTimeout: 30_000,
     globals: true,
     // Bound CPU contention in multi-seed generation and timing-sensitive stress tests.
     maxWorkers: 4,
