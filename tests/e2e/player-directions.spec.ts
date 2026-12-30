@@ -578,6 +578,7 @@ test('all held-key combinations, arrow aliases and blur release keep physical di
 test('live RAF gameplay keeps running and punching direction through repeated bolts', async ({
   page,
 }, info) => {
+  test.setTimeout(60_000);
   const errors = await boot(page, [[4, 4]], {}, true);
   const traces: unknown[] = [];
   for (let repeat = 0; repeat < 10; repeat++) {
@@ -587,7 +588,9 @@ test('live RAF gameplay keeps running and punching direction through repeated bo
       window.__GAME__!.executeCommand('/stamina 100');
     });
     await held(page, ['KeyW', 'KeyA', 'ShiftLeft'], true);
-    await page.waitForTimeout(40);
+    await page.waitForFunction(
+      () => window.__RENDER_DEBUG__!.getInfo().playerSprite?.anim === 'run',
+    );
     await page.keyboard.press('KeyR');
     const samples = await page.evaluate(
       () =>
@@ -608,7 +611,9 @@ test('live RAF gameplay keeps running and punching direction through repeated bo
       ),
     ).toBe(true);
     await page.keyboard.press('KeyE');
-    await page.waitForTimeout(40);
+    await page.waitForFunction(
+      () => window.__RENDER_DEBUG__!.getInfo().playerSprite?.anim === 'attack',
+    );
     await held(page, ['KeyW', 'KeyA'], false);
     await held(page, ['KeyS', 'KeyD'], true);
     const punch = await displayed(page);
@@ -616,7 +621,9 @@ test('live RAF gameplay keeps running and punching direction through repeated bo
     expect(punch.assetId).toBe(await punchAlias(page, 'northwest'));
     traces.push({ repeat, samples, punch: { facing: punch.facing, asset: punch.assetId } });
     await held(page, ['KeyS', 'KeyD', 'ShiftLeft'], false);
-    await page.waitForTimeout(380);
+    await page.waitForFunction(
+      () => window.__RENDER_DEBUG__!.getInfo().playerSprite?.anim === 'idle',
+    );
   }
   await info.attach('live-traces', {
     body: JSON.stringify(traces),

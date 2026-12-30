@@ -5,12 +5,18 @@ import { PLAYER_FOOTPRINT } from '../../src/systems/EntityFootprint';
 import type { WorldBridge } from '../../src/types/world';
 import sharp from 'sharp';
 
+// Software-rendered CI draws every virtual frame, which outlasts the default budget.
+test.describe.configure({ timeout: 180_000 });
+
 async function boot(page: Page, query = 'tutorial=1'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error' || m.text().includes('missing texture')) errors.push(m.text());
   });
+  await page.addInitScript(() =>
+    localStorage.setItem('forestrpg.v2.settings', JSON.stringify({ clouds: false })),
+  );
   await page.clock.install();
   await page.goto(`/?world=finite&debug=1&autostart=1&${query}`);
   await page.waitForFunction(
@@ -132,11 +138,6 @@ for (const orientation of ['horizontal', 'vertical'] as const) {
       expect(info.placeholderSprites).toBe(0);
       await page.keyboard.press('KeyM');
       await page.clock.runFor(100);
-      const map = await screenshot(page, testInfo, `${orientation}-${span}-minimap`);
-      const { data, info: image } = await sharp(map)
-        .removeAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
       const viewport = page.viewportSize()!;
       const k = Math.max(1, Math.floor((Math.min(viewport.width, viewport.height) * 0.8) / 48));
       const mx = Math.floor(
@@ -145,8 +146,21 @@ for (const orientation of ['horizontal', 'vertical'] as const) {
       const my = Math.floor(
         (viewport.height - 48 * k) / 2 + (bridge.y + (horizontal ? 1.5 : (span + 2) / 2)) * k,
       );
-      const pixel = (my * image.width + mx) * image.channels;
-      expect(Array.from(data.subarray(pixel, pixel + 3))).toEqual([0xb0, 0x74, 0x44]);
+      // Software-rendered Firefox can capture the frame before the map was composited.
+      await expect
+        .poll(
+          async () => {
+            const map = await screenshot(page, testInfo, `${orientation}-${span}-minimap`);
+            const { data, info: image } = await sharp(map)
+              .removeAlpha()
+              .raw()
+              .toBuffer({ resolveWithObject: true });
+            const pixel = (my * image.width + mx) * image.channels;
+            return Array.from(data.subarray(pixel, pixel + 3));
+          },
+          { timeout: 15_000 },
+        )
+        .toEqual([0xb0, 0x74, 0x44]);
       expect(errors).toEqual([]);
     });
 }
@@ -184,7 +198,9 @@ for (const seed of [1, 42, 456])
       };
     });
     expect(regenerated.info.bridges).toBe(regenerated.bridges.length);
-    expect(regenerated.info.worldObjects!.filter(p => p.key.startsWith('bridge:'))).toHaveLength(regenerated.bridges.length);
+    expect(regenerated.info.worldObjects!.filter((p) => p.key.startsWith('bridge:'))).toHaveLength(
+      regenerated.bridges.length,
+    );
     expect(regenerated.info.bridgeRailSprites).toBeLessThanOrEqual(
       regenerated.bridges.reduce((n, b) => n + 2 * (b.span + 2), 0),
     );

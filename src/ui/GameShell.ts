@@ -113,6 +113,9 @@ export class GameShell implements Shell {
       });
     else this.video.pause();
     if (scene === 'playing') {
+      // Firefox blurs a control in the hidden panel later, and that focusout clears held keys.
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && this.panel.contains(focused)) focused.blur();
       this.previousFocus?.focus();
       return;
     }

@@ -129,7 +129,13 @@ test('runtime streaming reaches distant signed coordinates, unloads and reloads 
       ([x, y]) => window.__GAME__!.setGlobalPosition(x! + 0.5, y! + 0.5),
       [x!, y!],
     );
-    await page.waitForTimeout(80);
+    // The renderer publishes the new location's objects on its next frame.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     const s = await page.evaluate(() => ({
       stream: window.__GAME__!.getStreamingDebug()!,
       objects: window

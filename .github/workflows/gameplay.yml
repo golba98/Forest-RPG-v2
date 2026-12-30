@@ -89,7 +89,12 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [firefox, chromium]
+        shard: [1, 2, 3]
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       MOZ_WEBRENDER: '1'
@@ -102,14 +107,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox
+      - run: npx playwright install --with-deps ${{ matrix.project }}
       - run: npm run build
-      - run: xvfb-run -a npm run test:critical
+      - run: xvfb-run -a npm run test:critical -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
       # Keep failure evidence only; passing runs do not need downloadable reports.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: gameplay-evidence
+          name: gameplay-evidence-${{ matrix.project }}-${{ matrix.shard }}
           path: |
             test-results/
             playwright-report/
