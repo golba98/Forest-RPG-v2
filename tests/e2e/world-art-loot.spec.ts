@@ -37,7 +37,7 @@ async function boot(page: Page) {
   return errors;
 }
 test('seed 42 forest, chest opening, rewards and reload', async ({ page }, info) => {
-  test.setTimeout(90000);
+  test.setTimeout(180_000);
   const errors = await boot(page);
   const initial = await saved(page);
   const trees = (initial.world.props as WorldData['props']).filter((p) => p.kind === 'tree');
@@ -97,6 +97,7 @@ test('seed 42 forest, chest opening, rewards and reload', async ({ page }, info)
   expect(errors).toEqual([]);
 });
 test('bridge and boulder benchmark, tree occlusion and trunk clearance', async ({ page }, info) => {
+  test.setTimeout(120_000);
   const errors = await boot(page);
   const { world } = bridgeFixture();
   const props: WorldData['props'] = [

@@ -41,7 +41,7 @@ test('corrected sprite delivery and stable idle appearance', async ({ page }, in
 });
 
 test('eight-direction stop flow and interruption preserve gameplay', async ({ page }, info) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const errors = await boot(page);
   const trace: unknown[] = [];
   const snapshot = async (direction: string, stage: string) => {

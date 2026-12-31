@@ -21,6 +21,7 @@ export default defineConfig(base, {
     'save-flow.spec.ts',
     'startup.spec.ts',
   ],
-  fullyParallel: false,
+  // CI has one worker per shard; this lets shards divide large spec files.
+  fullyParallel: !!process.env.CI,
   workers: process.env.CI ? 1 : 2,
 });

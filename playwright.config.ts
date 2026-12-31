@@ -16,10 +16,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   ...(process.env.CI ? { workers: 1 } : {}),
-  reporter: [
-    ['list'],
-    ['html', { open: 'never', outputFolder: 'playwright-report' }],
-  ],
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: 'http://localhost:4311',
     trace: 'on-first-retry',
@@ -42,7 +39,13 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { args: [], firefoxUserPrefs: { 'media.volume_scale': '0.0' } } } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: { args: [], firefoxUserPrefs: { 'media.volume_scale': '0.0' } },
+      },
+    },
     {
       name: 'chromium',
       use: {
