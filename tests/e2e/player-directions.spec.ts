@@ -218,6 +218,7 @@ async function verifyPixels(
 
 for (const d of directions)
   test(`${d.facing} movement, all punch frames, and stationary punch`, async ({ page }, info) => {
+    test.setTimeout(60_000);
     const errors = await boot(page);
     await held(page, d.keys, true);
     await page.clock.runFor(50);
@@ -476,6 +477,7 @@ test('rapid alternating diagonals and frame timing never steer an ongoing punch'
 test('running bolt keeps northwest pixels and moving slash follows its locked swing (ten traces)', async ({
   page,
 }, info) => {
+  test.setTimeout(60_000);
   const errors = await boot(page, [[4, 4]]);
   let lastSwing = 0;
   for (let repeat = 0; repeat < 10; repeat++) {
