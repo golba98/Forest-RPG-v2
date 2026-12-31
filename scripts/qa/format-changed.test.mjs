@@ -7,7 +7,7 @@ test('format selection excludes approved code, source art, binaries and missing 
     'src/animation/PlayerMotion.ts',
     'src/rendering/PlayerCompositor.ts',
     'docs/assets/source/player-face-continuity/approval.json',
-    'public/assets/images/items/coin.png',
+    'public/assets/images/items/coin_anim.png',
     'missing-file.ts',
     'scripts/qa/format-changed.mjs',
     'docs/testing.md',

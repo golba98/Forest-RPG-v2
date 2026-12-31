@@ -31,10 +31,6 @@
         {
           "alias": "tile_bridge",
           "src": "assets/images/terrain/bridge.png"
-        },
-        {
-          "alias": "tile_mud",
-          "src": "assets/images/terrain/mud.png"
         }
       ]
     },
